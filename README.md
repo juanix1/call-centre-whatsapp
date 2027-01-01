@@ -64,3 +64,9 @@ The development branch has passed build checks. This does not prove live Meta de
 
 ## Project status
 Active development on `development`. WhatsApp provider integration code exists, but no live credential-backed delivery is claimed.
+
+## Workspace selection and automated checks
+
+After sign-in, the application loads the user's workspace memberships and displays a workspace selector with each workspace name and role. Protected interface requests send the active workspace in the `x-workspace-id` header. Protected API handlers verify the bearer token, require exactly one membership matching the selected workspace, and use the verified membership scope for tenant-owned data operations. Missing or non-member workspace selections fail closed.
+
+GitHub Actions runs on pushes to `development` and pull requests targeting `development`. It runs the workspace security regression checks, the TypeScript/Vite production build, and a local built-application HTTP smoke test. These automated checks do not replace authenticated end-to-end tests against a live Neon database.
