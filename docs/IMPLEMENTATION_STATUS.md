@@ -30,3 +30,8 @@ The form and API are committed to the development branch. The current deployment
 ## Additional safeguards
 
 Agent inbox options and recent records are restricted to unassigned conversations or conversations assigned to the signed-in agent. Owners and supervisors can view the full queue.
+
+
+## Membership ambiguity safeguard
+
+The conversation assignment endpoint now rejects accounts with multiple organisation memberships instead of silently selecting the first organisation. An explicit organisation selector is still required across the product.
