@@ -14,3 +14,9 @@ Relay — live dashboard reads conversations and contacts; authorized users can 
 ## Verification status
 
 SQL query shapes and insert column sets were checked against the existing development-branch PostgreSQL schemas with non-executing EXPLAIN statements. The newest frontend and API changes still require a successful Vercel preview build and authenticated browser testing before they can be called deployed or end-to-end verified.
+
+## Next-stage operational endpoint
+
+`POST /api/assign-conversation` assigns an open/pending conversation to the signed-in agent. Provider-backed WhatsApp send/receive, call-provider events and team membership validation remain separate work.
+
+The new endpoint is committed on the development branch. It has not yet been deployed or browser-tested; the current verification is limited to schema inspection and non-executing SQL planning checks.
