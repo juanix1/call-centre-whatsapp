@@ -53,3 +53,10 @@ The conversation assignment endpoint now rejects accounts with multiple organisa
 - The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
 - This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
 - The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
+
+
+## WhatsApp Cloud API outbound adapter
+- Added `POST /api/send-whatsapp` and a reply composer in the workspace.
+- The route verifies the signed-in user, tenant membership, conversation scope and agent permissions. It refuses outbound messages unless the contact has explicitly opted in, has a valid international phone number and is not marked do-not-contact.
+- Provider credentials are read only from server environment variables: `WHATSAPP_GRAPH_API_VERSION`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`. They have not been supplied/configured, so live sending is intentionally unavailable until the business connects a Meta WhatsApp Cloud API account.
+- Provider acceptance is recorded as `sent`; this is not a delivered/read receipt. A signed Meta webhook for inbound messages and delivery-status updates, multi-tenant phone-number mapping, templates and media handling remain to be implemented.
