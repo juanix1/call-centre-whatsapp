@@ -64,3 +64,9 @@ The conversation assignment endpoint now rejects accounts with multiple organisa
 
 ## Latest development build verification (1 January 2027)
 - After the WhatsApp reply composer and server API checks were added, `npm install --no-audit --no-fund` and `npm run build` passed in a Node 22 sandbox. The build runs TypeScript checking for serverless API source plus Vite production bundling. Live Meta credentials and delivery webhooks remain unconfigured.
+
+
+## Organisation membership safety audit (1 January 2027)
+- The operational record-creation endpoint now rejects ambiguous multi-organisation membership with HTTP 409 rather than silently choosing the first membership.
+- Protected operational endpoints were reviewed for first-membership selection. The remaining `LIMIT 1` uses are limited to the workspace-creation existence guard and the `/api/me` membership-list response; neither is used to select an organisation for a business operation.
+- Users with multiple memberships still need an explicit workspace selector before using tenant-scoped operations. The APIs fail closed until that selector is implemented.
