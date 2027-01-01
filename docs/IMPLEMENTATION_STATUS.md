@@ -40,3 +40,10 @@ The conversation assignment endpoint now rejects accounts with multiple organisa
 ## Conversation lifecycle
 
 `POST /api/update-conversation-status` lets authorised agents, supervisors and owners move conversations between open, pending, resolved and closed. Agents are restricted to unassigned or self-assigned conversations; only supervisors and owners can reopen/change a closed conversation. This API is not yet connected to the inbox UI or browser-tested.
+
+
+## Agent conversation controls
+- Added a tenant-scoped conversation queue with status selectors wired to the protected lifecycle endpoint.
+- Agents can update only unassigned or self-assigned conversations; owner/supervisor permissions and closed-conversation restrictions remain enforced by the API.
+- Overview now fails closed when a user has multiple organisation memberships pending an explicit selector.
+- No WhatsApp provider connection is claimed; Meta credentials, webhook verification and delivery callbacks remain outstanding.
