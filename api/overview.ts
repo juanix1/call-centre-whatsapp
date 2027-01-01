@@ -33,7 +33,8 @@ export default async function handler(request: any, response: any) {
       sql`SELECT COUNT(*) FILTER (WHERE status IN ('open','pending'))::int AS active, COUNT(*) FILTER (WHERE priority = 'urgent' AND status IN ('open','pending'))::int AS urgent, COUNT(*) FILTER (WHERE status = 'pending')::int AS pending FROM public.conversations WHERE organisation_id = ${scopeId}`,
       sql`SELECT c.display_name, v.channel, v.priority, v.status, v.created_at FROM public.conversations v JOIN public.contacts c ON c.id = v.contact_id WHERE v.organisation_id = ${scopeId} ORDER BY v.created_at DESC LIMIT 6`
     ]);
-    return response.status(200).json({ metrics: [["Active conversations", String(counts[0].active), "Open and pending"], ["Urgent queue", String(counts[0].urgent), "Needs priority attention"], ["Pending replies", String(counts[0].pending), "Waiting for an agent response"]], records: recent.map((r:any)=>[r.display_name, r.channel, r.priority, r.status]) });
+        const conversationOptions = await sql`SELECT v.id, c.display_name, v.channel, v.status, v.priority FROM public.conversations v JOIN public.contacts c ON c.id = v.contact_id WHERE v.organisation_id = ${scopeId} AND v.status IN ('open','pending') ORDER BY CASE v.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, v.created_at LIMIT 100`;
+    return response.status(200).json({ metrics: [["Active conversations", String(counts[0].active), "Open and pending"], ["Urgent queue", String(counts[0].urgent), "Needs priority attention"], ["Pending replies", String(counts[0].pending), "Waiting for an agent response"]], records: recent.map((r:any)=>[r.display_name, r.channel, r.priority, r.status]) , conversations: conversationOptions});
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
