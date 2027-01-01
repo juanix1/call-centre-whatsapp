@@ -47,3 +47,9 @@ The conversation assignment endpoint now rejects accounts with multiple organisa
 - Agents can update only unassigned or self-assigned conversations; owner/supervisor permissions and closed-conversation restrictions remain enforced by the API.
 - Overview now fails closed when a user has multiple organisation memberships pending an explicit selector.
 - No WhatsApp provider connection is claimed; Meta credentials, webhook verification and delivery callbacks remain outstanding.
+
+
+## Build verification (1 January 2027)
+- The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
+- This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
+- The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
