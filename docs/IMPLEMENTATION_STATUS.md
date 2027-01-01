@@ -35,3 +35,8 @@ Agent inbox options and recent records are restricted to unassigned conversation
 ## Membership ambiguity safeguard
 
 The conversation assignment endpoint now rejects accounts with multiple organisation memberships instead of silently selecting the first organisation. An explicit organisation selector is still required across the product.
+
+
+## Conversation lifecycle
+
+`POST /api/update-conversation-status` lets authorised agents, supervisors and owners move conversations between open, pending, resolved and closed. Agents are restricted to unassigned or self-assigned conversations; only supervisors and owners can reopen/change a closed conversation. This API is not yet connected to the inbox UI or browser-tested.
