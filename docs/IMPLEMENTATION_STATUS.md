@@ -26,3 +26,7 @@ The new endpoint is committed on the development branch. It has not yet been dep
 The dashboard now includes an agent assignment form populated from the open conversation queue.
 
 The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
+
+## Additional safeguards
+
+Agent inbox options and recent records are restricted to unassigned conversations or conversations assigned to the signed-in agent. Owners and supervisors can view the full queue.
