@@ -23,7 +23,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Could not verify your secure session. Please sign in again.");
-    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Workspace access is unavailable.");
     if(!cancelled){const available=Array.isArray(body.memberships)?body.memberships.filter((m:any)=>typeof m.scope_id==="string"&&typeof m.workspace_name==="string"):[];setWorkspaces(available);setSelectedWorkspaceId(current=>available.some((m:any)=>m.scope_id===current)?current:(available[0]?.scope_id??""));setWorkspaceAccess(available.length>0);setWorkspaceMessage("Workspace access verified.");}
@@ -43,7 +43,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Secure session unavailable.");
-    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
     if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],conversations:Array.isArray(body.conversations)?body.conversations:[]});setOverviewStatus("ready");}
@@ -53,7 +53,7 @@ export default function App(){
   }
   loadOverview();
   return ()=>{cancelled=true;};
- },[workspaceAccess,session?.user?.id]);
+ },[workspaceAccess,selectedWorkspaceId,session?.user?.id]);
  async function createRecord(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const form=e.currentTarget;
@@ -64,25 +64,25 @@ export default function App(){
    if(!token)throw new Error("Your secure session has expired. Sign in again.");
    const payload:any=Object.fromEntries(new FormData(form).entries());
    const endpoint=payload.kind==="assign"?"/api/assign-conversation":"/api/create-record";
-   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify(payload)});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"The record could not be saved.");
    form.reset();
    setCreateMessage("Saved successfully.");
    try{
     const freshToken=await authClient.token();
-    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
+    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});
     if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],conversations:Array.isArray(data.conversations)?data.conversations:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
  }
- async function sendWhatsAppMessage(e:FormEvent<HTMLFormElement>){e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t.data.token},body:JSON.stringify(data)});const b=await r.json();if(!r.ok)throw new Error(b.error||"WhatsApp message could not be sent.");form.reset();setCreateMessage("WhatsApp message accepted by the provider. Delivery confirmation is pending.");}catch(e){setCreateMessage(e instanceof Error?e.message:"WhatsApp message could not be sent.");}finally{setCreateBusy(false);}}
+ async function sendWhatsAppMessage(e:FormEvent<HTMLFormElement>){e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/send-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify(data)});const b=await r.json();if(!r.ok)throw new Error(b.error||"WhatsApp message could not be sent.");form.reset();setCreateMessage("WhatsApp message accepted by the provider. Delivery confirmation is pending.");}catch(e){setCreateMessage(e instanceof Error?e.message:"WhatsApp message could not be sent.");}finally{setCreateBusy(false);}}
  async function updateConversationStatus(id:string,status:"open"|"pending"|"resolved"|"closed"){
   setCreateBusy(true);setCreateMessage("");
   try{const t=await authClient.token();const token=t.data?.token;if(!token)throw new Error("Your secure session has expired. Sign in again.");
-   const result=await fetch("/api/update-conversation-status",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({conversation_id:id,status})});const body=await result.json();if(!result.ok)throw new Error(body.error||"Conversation status could not be updated.");
-   const fresh=await authClient.token();const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+fresh.data?.token}});if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],conversations:Array.isArray(data.conversations)?data.conversations:[]});}
+   const result=await fetch("/api/update-conversation-status",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({conversation_id:id,status})});const body=await result.json();if(!result.ok)throw new Error(body.error||"Conversation status could not be updated.");
+   const fresh=await authClient.token();const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],conversations:Array.isArray(data.conversations)?data.conversations:[]});}
    setCreateMessage("Conversation updated to "+status+".");
   }catch(error){setCreateMessage(error instanceof Error?error.message:"Conversation status could not be updated.");}finally{setCreateBusy(false);}
  }
@@ -92,7 +92,7 @@ export default function App(){
    const tokenResult=await authClient.token();
    const token=tokenResult.data?.token;
    if(!token)throw new Error("Your session could not be verified. Please sign in again.");
-   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name:workspaceName})});
+   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({name:workspaceName})});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
    setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
