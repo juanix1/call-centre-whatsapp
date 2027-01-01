@@ -21,7 +21,7 @@ export default async function handler(req:any,res:any){
   
   const conversationId=clean(body.conversation_id,36,36);
   if(!conversationId)return res.status(400).json({error:"Choose a conversation to assign."});
-  const rows=await sql`UPDATE public.conversations SET assigned_to=${userId} WHERE id=${conversationId} AND organisation_id=${scopeId} AND status IN ('open','pending') RETURNING id,channel,status,priority,assigned_to`;
+  const rows=await sql`UPDATE public.conversations SET assigned_to=${userId} WHERE id=${conversationId} AND organisation_id=${scopeId} AND status IN ('open','pending') AND (${memberships[0].role} IN ('owner','supervisor') OR assigned_to IS NULL OR assigned_to = ${userId}) RETURNING id,channel,status,priority,assigned_to`;
   if(!rows.length)return res.status(404).json({error:"Open conversation not found in this workspace."});
   return res.status(200).json({conversation:rows[0]});
  }catch(error){
