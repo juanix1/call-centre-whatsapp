@@ -14,7 +14,8 @@ export default async function handler(req:any,res:any){
  const version=process.env.WHATSAPP_GRAPH_API_VERSION,phoneNumberId=process.env.WHATSAPP_PHONE_NUMBER_ID,accessToken=process.env.WHATSAPP_ACCESS_TOKEN;
  if(!version||!/^v\d+\.\d+$/.test(version)||!phoneNumberId||!accessToken)return res.status(503).json({error:"WhatsApp Cloud API credentials are not configured for this workspace."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before sending messages.":"Organisation membership required."});
   if(!["owner","supervisor","agent"].includes(m[0].role))return res.status(403).json({error:"Your role cannot send WhatsApp messages."});
   const target=await sql`SELECT v.id,c.phone_e164,c.whatsapp_opt_in,c.do_not_contact FROM public.conversations v JOIN public.contacts c ON c.id=v.contact_id WHERE v.id=${id} AND v.organisation_id=${m[0].organisation_id} AND v.channel='whatsapp' AND v.status IN ('open','pending') AND (v.assigned_to IS NULL OR v.assigned_to=${userId} OR ${["owner","supervisor"].includes(m[0].role)})`;
