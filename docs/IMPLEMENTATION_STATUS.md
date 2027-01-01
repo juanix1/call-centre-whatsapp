@@ -20,3 +20,9 @@ SQL query shapes and insert column sets were checked against the existing develo
 `POST /api/assign-conversation` assigns an open/pending conversation to the signed-in agent. Provider-backed WhatsApp send/receive, call-provider events and team membership validation remain separate work.
 
 The new endpoint is committed on the development branch. It has not yet been deployed or browser-tested; the current verification is limited to schema inspection and non-executing SQL planning checks.
+
+## Interface connection
+
+The dashboard now includes an agent assignment form populated from the open conversation queue.
+
+The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
