@@ -60,3 +60,7 @@ The conversation assignment endpoint now rejects accounts with multiple organisa
 - The route verifies the signed-in user, tenant membership, conversation scope and agent permissions. It refuses outbound messages unless the contact has explicitly opted in, has a valid international phone number and is not marked do-not-contact.
 - Provider credentials are read only from server environment variables: `WHATSAPP_GRAPH_API_VERSION`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`. They have not been supplied/configured, so live sending is intentionally unavailable until the business connects a Meta WhatsApp Cloud API account.
 - Provider acceptance is recorded as `sent`; this is not a delivered/read receipt. A signed Meta webhook for inbound messages and delivery-status updates, multi-tenant phone-number mapping, templates and media handling remain to be implemented.
+
+
+## Latest development build verification (1 January 2027)
+- After the WhatsApp reply composer and server API checks were added, `npm install --no-audit --no-fund` and `npm run build` passed in a Node 22 sandbox. The build runs TypeScript checking for serverless API source plus Vite production bundling. Live Meta credentials and delivery webhooks remain unconfigured.
