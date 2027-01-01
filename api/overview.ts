@@ -1,0 +1,40 @@
+import { neon } from "@neondatabase/serverless";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
+const issuer = process.env.NEON_AUTH_ISSUER;
+const databaseUrl = process.env.DATABASE_URL;
+const jwks = jwksUrl ? createRemoteJWKSet(new URL(jwksUrl)) : null;
+
+export default async function handler(request: any, response: any) {
+  response.setHeader("Cache-Control", "no-store");
+  if (request.method !== "GET") {
+    response.setHeader("Allow", "GET");
+    return response.status(405).json({ error: "Method not allowed." });
+  }
+  const authorization = request.headers.authorization;
+  const token = typeof authorization === "string" && authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!token) return response.status(401).json({ error: "Authentication required." });
+  if (!jwks || !issuer || !databaseUrl) return response.status(503).json({ error: "Overview is not configured." });
+  let userId: string;
+  try {
+    const verified = await jwtVerify(token, jwks, { issuer });
+    if (typeof verified.payload.sub !== "string" || !verified.payload.sub) return response.status(401).json({ error: "Invalid session identity." });
+    userId = verified.payload.sub;
+  } catch {
+    return response.status(401).json({ error: "Session is invalid or expired." });
+  }
+  try {
+    const sql = neon(databaseUrl);
+    const memberships = await sql`SELECT organisation_id AS scope_id FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 1`;
+    if (!memberships.length) return response.status(403).json({ error: "Workspace membership required." });
+    const scopeId = memberships[0].scope_id;
+    const [counts, recent] = await Promise.all([
+      sql`SELECT COUNT(*) FILTER (WHERE status IN ('open','pending'))::int AS active, COUNT(*) FILTER (WHERE priority = 'urgent' AND status IN ('open','pending'))::int AS urgent, COUNT(*) FILTER (WHERE status = 'pending')::int AS pending FROM public.conversations WHERE organisation_id = ${scopeId}`,
+      sql`SELECT c.display_name, v.channel, v.priority, v.status, v.created_at FROM public.conversations v JOIN public.contacts c ON c.id = v.contact_id WHERE v.organisation_id = ${scopeId} ORDER BY v.created_at DESC LIMIT 6`
+    ]);
+    return response.status(200).json({ metrics: [["Active conversations", String(counts[0].active), "Open and pending"], ["Urgent queue", String(counts[0].urgent), "Needs priority attention"], ["Pending replies", String(counts[0].pending), "Waiting for an agent response"]], records: recent.map((r:any)=>[r.display_name, r.channel, r.priority, r.status]) });
+  } catch {
+    return response.status(503).json({ error: "Workspace overview could not be loaded." });
+  }
+}
