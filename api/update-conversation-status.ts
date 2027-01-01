@@ -13,7 +13,7 @@ export default async function handler(req:any,res:any){
  const id=typeof req.body?.conversation_id==="string"?req.body.conversation_id:"",status=typeof req.body?.status==="string"?req.body.status:"";
  if(!/^[0-9a-f-]{36}$/i.test(id)||!allowed.includes(status))return res.status(400).json({error:"Choose a valid conversation and status."});
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before updating conversations.":"Organisation membership required."});
   if(!["owner","supervisor","agent"].includes(m[0].role))return res.status(403).json({error:"Your role cannot update conversations."});
