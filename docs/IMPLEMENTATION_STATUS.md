@@ -45,7 +45,7 @@ The conversation assignment endpoint now rejects accounts with multiple organisa
 ## Agent conversation controls
 - Added a tenant-scoped conversation queue with status selectors wired to the protected lifecycle endpoint.
 - Agents can update only unassigned or self-assigned conversations; owner/supervisor permissions and closed-conversation restrictions remain enforced by the API.
-- Overview now fails closed when a user has multiple organisation memberships pending an explicit selector.
+- Multi-workspace accounts now require an explicit active-workspace selection; the UI persists the selected ID and protected APIs enforce membership and tenant scope on each request.
 - No WhatsApp provider connection is claimed; Meta credentials, webhook verification and delivery callbacks remain outstanding.
 
 
